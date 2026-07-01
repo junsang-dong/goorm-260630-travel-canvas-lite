@@ -1,18 +1,46 @@
-# TravelCanvas Lite
+# TravelCanvas
 
-> **"Write once. Let AI illustrate your journey."**
+> **"Write your journey. AI paints the memory."**
 
-AI Agent 기반 여행 저널 웹앱 MVP — goorm 실습 프로젝트
+AI Agent 기반 여행 저널 프로젝트 — goorm 실습 프로젝트
+
+웹(React + Vite)과 모바일(React Native + Expo) 두 플랫폼을 동일한 AI 서비스 계층으로 운영하는 크로스플랫폼 구조입니다.
 
 ---
+
+## 프로젝트 구성
+
+```
+goorm-260630-travel-canvas-lite/
+├── src/                    # 웹 앱 (React + Vite)
+├── travelcanvas-mobile/    # 모바일 앱 (React Native + Expo)
+└── ref/                    # 스펙 문서
+```
+
+---
+
+## 공유 AI 서비스 아키텍처
+
+```
+        GPT API (gpt-4o-mini)
+               │
+        Unsplash API
+               │
+    Shared AI Service Layer
+               │
+    ┌──────────┴──────────┐
+    │                     │
+React + Vite         React Native
+  (Web)             (iOS / Android)
+```
+
+---
+
+# Part 1 — TravelCanvas Lite (Web)
 
 ## 프로젝트 개요
 
 여행자가 300~500자의 여행 글을 작성하면, AI 에이전트가 여행지를 분석하고 이미지 검색어를 생성하여 Unsplash에서 관련 사진을 추천합니다. 사용자가 대표 이미지를 선택하면 하나의 아름다운 여행 일지가 생성됩니다.
-
-이 프로젝트의 핵심은 **AI Agent가 여러 도구(GPT API, Unsplash API, Browser LocalStorage)를 오케스트레이션하는 흐름**을 이해하는 것입니다.
-
----
 
 ## AI Agent Workflow
 
@@ -33,8 +61,6 @@ Unsplash API
 Travel Story 생성 → LocalStorage 저장 → Timeline 표시
 ```
 
----
-
 ## 기술 스택
 
 | 영역 | 기술 |
@@ -46,13 +72,8 @@ Travel Story 생성 → LocalStorage 저장 → Timeline 표시
 | Storage | Browser LocalStorage |
 | 상태 관리 | React Hooks + Context API |
 | 라우팅 | React Router v6 |
-| 배포 | Vercel |
-
----
 
 ## 주요 기능
-
-### MVP 8단계 구현
 
 | 단계 | 기능 |
 |------|------|
@@ -65,21 +86,24 @@ Travel Story 생성 → LocalStorage 저장 → Timeline 표시
 | Step 7 | LocalStorage 저장 (새로고침 후에도 유지) |
 | Step 8 | Timeline 화면에서 전체 여행 목록 표시 |
 
-### 추가 기능
+### 다국어 지원 (EN / KO / JP)
 
-#### 다국어 지원 (EN / KO / JP)
 - Navbar 우측 상단 언어 스위처 (`EN | KO | JP`)
-- 전체 UI 텍스트 3개국어 번역 (버튼, 라벨, 플레이스홀더, 에러 메시지, Agent 상태 메시지)
+- 전체 UI 텍스트 3개국어 번역
 - 선택 언어는 `localStorage`에 저장되어 새로고침 후에도 유지
-- 기본 언어: **영어(EN)**
 
-#### 예시 불러오기
-- WriteStory 페이지에서 현재 언어에 맞는 예시 글 자동 입력
-- 리스본 여행 예시 텍스트 (한국어 / 영어 / 일본어)
+## 웹 앱 실행
 
----
+```bash
+cp .env.example .env.local
+# .env.local에 API 키 입력
 
-## 프로젝트 구조
+npm install
+npm run dev
+# http://localhost:5173 접속
+```
+
+## 웹 앱 프로젝트 구조
 
 ```
 src/
@@ -107,40 +131,113 @@ src/
 
 ---
 
-## 시작 방법
+# Part 2 — TravelCanvas Mobile (React Native + Expo)
 
-### 1. API 키 발급
+## 프로젝트 개요
 
-| 서비스 | 발급 URL |
-|--------|----------|
-| OpenAI | https://platform.openai.com/api-keys |
-| Unsplash | https://unsplash.com/developers → New Application → Access Key |
+웹 버전과 동일한 AI 서비스 계층을 공유하는 React Native 모바일 앱입니다.  
+로그인 없이 GPT API, Unsplash API, AsyncStorage만으로 동작하는 완전한 모바일 MVP입니다.
 
-### 2. 환경 변수 설정
+## 기술 스택
 
-```bash
-cp .env.example .env.local
+| 영역 | 기술 |
+|------|------|
+| Framework | React Native + Expo SDK 57 |
+| Language | TypeScript |
+| Navigation | Expo Router (파일 기반 라우팅) |
+| UI | NativeWind v4 (Tailwind CSS v3) |
+| AI | GPT-4o Mini |
+| Image | Unsplash API |
+| Storage | AsyncStorage |
+| Image Cache | expo-image |
+| Icons | @expo/vector-icons (Ionicons) |
+| UUID | expo-crypto (randomUUID) |
+
+## 화면 구성
+
+| 화면 | 파일 | 설명 |
+|------|------|------|
+| Home | `app/(tabs)/index.tsx` | 스토리 목록 + New Story 버튼 |
+| Timeline | `app/(tabs)/timeline.tsx` | Polarsteps 스타일 세로 타임라인 |
+| Settings | `app/(tabs)/settings.tsx` | 앱 정보 + 전체 삭제 |
+| Write | `app/write.tsx` | 3단계 글쓰기 플로우 |
+| Story Detail | `app/story/[id].tsx` | 여행 카드 상세 + 삭제 |
+
+## Write 화면 플로우
+
+```
+① 글 작성 (제목 + 본문)
+  ↓
+② [AI 이미지 찾기] 버튼 → GPT 분석 + Unsplash 9장
+  ↓
+③ 이미지 선택 (3×3 그리드)
+  ↓
+④ 미리보기 (Hero 이미지 + 본문 + 해시태그)
+  ↓
+⑤ 저장 → AsyncStorage → Home 화면
 ```
 
-`.env.local` 파일에 발급받은 키를 입력합니다:
+## 모바일 앱 실행
+
+```bash
+cd travelcanvas-mobile
+cp .env.example .env.local
+# .env.local에 API 키 입력
+
+npm install --legacy-peer-deps
+npx expo start
+```
+
+터미널에 QR 코드가 표시되면:
+- **iPhone**: 기본 카메라 앱으로 QR 스캔 → Expo Go 앱으로 열기
+- **Android**: Expo Go 앱 → "Scan QR code"
+
+> Expo Go 앱이 없다면 App Store / Google Play에서 "Expo Go" 검색 후 설치
+
+## 모바일 앱 환경 변수
 
 ```env
-VITE_OPENAI_API_KEY=sk-...
-VITE_UNSPLASH_ACCESS_KEY=your_unsplash_access_key
+# travelcanvas-mobile/.env.local
+EXPO_PUBLIC_OPENAI_API_KEY=sk-...
+EXPO_PUBLIC_UNSPLASH_ACCESS_KEY=your_unsplash_access_key
 ```
 
-### 3. 실행
+> 웹 앱의 `VITE_` 접두사 대신 `EXPO_PUBLIC_` 접두사를 사용합니다.
 
-```bash
-npm install
-npm run dev
+## 모바일 앱 프로젝트 구조
+
 ```
-
-브라우저에서 `http://localhost:5173` 접속
+travelcanvas-mobile/
+├── app/
+│   ├── _layout.tsx              # 루트 레이아웃 (GestureHandler, SafeArea)
+│   ├── (tabs)/
+│   │   ├── _layout.tsx          # Bottom Tab 네비게이션
+│   │   ├── index.tsx            # Home 화면
+│   │   ├── timeline.tsx         # Timeline 화면
+│   │   └── settings.tsx         # Settings 화면
+│   ├── write.tsx                # 여행 글 작성 (3단계 플로우)
+│   └── story/[id].tsx           # 스토리 상세 화면
+├── components/
+│   ├── HeroImage.tsx            # 대표 이미지 컴포넌트
+│   ├── StoryCard.tsx            # 홈 스토리 카드
+│   └── ImagePicker.tsx          # 3×3 이미지 선택 그리드
+├── services/
+│   ├── openai.ts                # GPT-4o Mini API 호출
+│   ├── unsplash.ts              # Unsplash 이미지 검색
+│   └── storage.ts               # AsyncStorage CRUD
+├── types/index.ts               # Story, AIAnalysis, UnsplashPhoto 타입
+├── constants/index.ts           # 컬러 팔레트, 스토리지 키
+├── tailwind.config.js           # NativeWind 설정
+├── metro.config.js              # Metro + withNativeWind
+├── babel.config.js              # babel-preset-expo + nativewind/babel
+└── global.css                   # Tailwind 디렉티브
+```
 
 ---
 
-## 오류 수정 사항
+# 오류 수정 사항
+
+## 웹 앱
 
 ### CSS `@import` 순서 오류
 - **문제**: `@tailwind` 디렉티브 뒤에 `@import url(...)` 배치 시 PostCSS 경고 발생
@@ -160,40 +257,102 @@ npm run dev
 
 ---
 
-## LocalStorage 데이터 구조
+## 모바일 앱 빌드 과정 오류 수정
+
+### 1. NativeWind가 Tailwind CSS v4를 지원하지 않음
+- **문제**: `npm install tailwindcss` 시 v4가 설치되어 NativeWind에서 `Error: NativeWind only supports Tailwind CSS v3` 발생
+- **수정**: `npm install tailwindcss@3`으로 다운그레이드
+
+### 2. peer dependency 충돌
+- **문제**: `react@19.2.3` vs `react-dom@19.2.7` 버전 불일치로 `npm install` ERESOLVE 오류 발생
+- **수정**: `npm install --legacy-peer-deps` 플래그 사용
+
+### 3. `uuid` v14 ESM-only 호환성 문제
+- **문제**: `uuid` v14는 `"type": "module"` ESM-only 패키지라 Metro 번들러와 호환되지 않음
+- **수정**: `uuid` 제거 후 `expo-crypto`의 `Crypto.randomUUID()`로 교체
+
+```ts
+// 수정 전 — ESM 호환 불가
+import { v4 as uuidv4 } from "uuid";
+id: uuidv4()
+
+// 수정 후
+import * as Crypto from "expo-crypto";
+id: Crypto.randomUUID()
+```
+
+### 4. `babel-preset-expo` 미설치
+- **문제**: `babel.config.js`에서 `babel-preset-expo` 프리셋을 참조하지만 `create-expo-app` 기본 템플릿에 미포함
+- **수정**: `npm install babel-preset-expo --legacy-peer-deps`
+
+### 5. `react-native-worklets` 미설치
+- **문제**: `react-native-reanimated` v4가 내부적으로 `react-native-worklets/plugin`을 참조하지만 별도 설치 필요
+- **수정**: `npm install react-native-worklets --legacy-peer-deps`
+
+### 6. `StyleSheet.absoluteFillObject` TypeScript 타입 오류
+- **문제**: React Native TypeScript 정의에서 `StyleSheet.absoluteFillObject`가 인식되지 않음
+- **수정**: `StyleSheet.absoluteFill`로 교체 (동일 기능, 정확한 타입)
+
+```ts
+// 수정 전
+...StyleSheet.absoluteFillObject
+
+// 수정 후
+...StyleSheet.absoluteFill
+```
+
+### 7. React Native 0.86 web 번들링 — `ReactDevToolsSettingsManager` 미존재
+- **문제**: RN 0.86의 `setUpReactDevTools.js`가 web 플랫폼 전용 stub 없이 `ReactDevToolsSettingsManager`를 require → 웹 번들링 실패
+- **원인**: 해당 파일이 `.android.js`, `.ios.js`만 존재하고 `.js` (web fallback)가 없음
+- **수정**: 빈 stub 파일 직접 생성
+
+```
+node_modules/react-native/src/private/devsupport/rndevtools/ReactDevToolsSettingsManager.js
+```
+
+> **참고**: 웹 번들링은 RN 0.86 + Expo SDK 57 조합의 알려진 호환성 이슈입니다. 실제 실행은 Expo Go 앱(QR 코드 스캔) 또는 iOS Simulator(`npx expo start --ios`)를 사용합니다.
+
+---
+
+## API 키 발급
+
+| 서비스 | 발급 URL |
+|--------|----------|
+| OpenAI | https://platform.openai.com/api-keys |
+| Unsplash | https://unsplash.com/developers → New Application → Access Key |
+
+---
+
+## 데이터 구조 (AsyncStorage / LocalStorage 공통)
 
 ```json
-[
-  {
-    "id": "uuid",
-    "title": "노을 지는 리스본의 골목길",
-    "content": "...",
-    "city": "Lisbon",
-    "country": "Portugal",
-    "place": "Alfama",
-    "summary": "...",
-    "shortIntro": "리스본의 황금빛 노을",
-    "hashtags": ["Lisbon", "Portugal", "Travel", "Sunset", "Café"],
-    "heroImage": "https://images.unsplash.com/...",
-    "photographer": "Sven Hornburg",
-    "photographerUrl": "https://unsplash.com/@...",
-    "searchKeywords": ["Lisbon tram", "Portuguese alley"],
-    "createdAt": "2026-06-30"
-  }
-]
+{
+  "id": "uuid",
+  "title": "노을 지는 리스본의 골목길",
+  "content": "...",
+  "country": "Portugal",
+  "city": "Lisbon",
+  "place": "Alfama",
+  "mood": "romantic",
+  "summary": "황금빛 노을이 물드는 리스본의 골목길...",
+  "hashtags": ["Lisbon", "Portugal", "Travel", "Sunset"],
+  "heroImage": "https://images.unsplash.com/...",
+  "heroImageThumb": "https://images.unsplash.com/...&w=200",
+  "heroImageAlt": "Lisbon alley at sunset",
+  "createdAt": "2026-07-01T10:00:00.000Z"
+}
 ```
 
 ---
 
-## 향후 확장 방향
+## 향후 확장 로드맵
 
-| Lite (MVP) | Professional |
-|------------|--------------|
-| LocalStorage | Supabase / PostgreSQL |
-| 단일 사용자 | 로그인 및 사용자별 데이터 |
-| 단일 AI Agent | LangGraph 기반 멀티 에이전트 |
-| GPT + Unsplash | GPT + 지도 API + 날씨 API + 환율 API |
-| 개인 여행 기록 | 여행 커뮤니티 및 공유 기능 |
+| Phase | 내용 |
+|-------|------|
+| MVP (현재) | GPT 분석 + Unsplash 추천 + AsyncStorage/LocalStorage |
+| Phase 2 | 카메라, GPS, 지도, SNS 공유 |
+| Phase 3 | Supabase 로그인 + 클라우드 동기화 |
+| Phase 4 | 음성 입력, AI 에세이 생성, PDF 포토북 |
 
 ---
 
