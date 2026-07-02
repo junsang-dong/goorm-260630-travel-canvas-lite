@@ -101,6 +101,20 @@ Travel Story 생성 → LocalStorage 저장 → Timeline 표시
 - 지원 여행지: 🇵🇹 리스본 · 🇯🇵 교토 · 🇪🇸 바르셀로나 · 🇲🇾 쿠알라룸푸르
 - EN / KO / JP 언어별 번역 제공
 
+### AI 여행 글 초안 생성 (1차 업데이트)
+
+- 국가, 시간대(아침/정오/저녁), 계절, 날씨, 세부 장소, 특징 아이템을 선택
+- GPT API(`generateStoryDraft`)가 **제목 + 본문 초안(300~500자)** 자동 작성
+- 기존 예시 불러오기와 함께 사용 가능
+
+### 데스크톱 UI (1차 업데이트)
+
+- 홈 **최근 여행** 카드: 데스크톱 3열 × 최대 9개 (`lg:grid-cols-3`)
+- 레이아웃 최대 너비 `max-w-6xl`로 확장
+- 히어로 문구: `Let AI automate your journey.` + 언어별 서브 카피
+- Navbar 순서: **TravelCanvas → 언어 → 타임라인 → 새 여행 → [이름] 로그아웃**
+- 푸터: 개발년월, 개발팀, 개발스택, 개발도구 한 줄 표시
+
 ### 다국어 지원 (EN / KO / JP)
 
 - Navbar 우측 상단 언어 스위처 (`EN | KO | JP`)
@@ -146,22 +160,25 @@ src/
 │   └── AuthContext.jsx       # Firebase Auth + useAuth 훅
 ├── lib/
 │   ├── firebase.js           # Firebase 초기화 (Auth, Google Provider)
+│   ├── draftOptions.js       # AI 초안 생성 선택 옵션 (국가·시간대·계절 등)
 │   ├── i18n.js               # 번역 텍스트 + 예시 콘텐츠
 │   └── utils.js              # cn(), formatDate()
 ├── pages/
-│   ├── Home.jsx              # 홈 (Hero + 최근 여행)
+│   ├── Home.jsx              # 홈 (Hero + 최근 여행 3×3 그리드)
 │   ├── WriteStory.jsx        # 여행 글 작성 + AI Agent 흐름
 │   ├── Timeline.jsx          # 타임라인 전체 목록
 │   └── Story.jsx             # 여행 카드 상세 페이지
 ├── components/
 │   ├── Navbar.jsx            # 상단 네비게이션 + 언어 스위처 + 로그인 UI
+│   ├── Footer.jsx            # 하단 개발 정보 푸터
+│   ├── StoryDraftGenerator.jsx  # AI 여행 글 초안 생성 폼
 │   ├── ProtectedRoute.jsx    # 로그인 필수 라우트 가드
 │   ├── StoryCard.jsx         # 홈 그리드용 카드
 │   ├── ImagePicker.jsx       # 3×3 이미지 선택 그리드
 │   ├── HeroImage.jsx         # Hero 이미지 + 오버레이
 │   └── TimelineCard.jsx      # 타임라인 아이템
 └── services/
-    ├── openai.js             # GPT API 호출 (analyzeStory)
+    ├── openai.js             # GPT API (analyzeStory, generateStoryDraft)
     ├── unsplash.js           # Unsplash API 호출 (searchImages)
     └── storage.js            # LocalStorage CRUD
 ```
@@ -273,6 +290,26 @@ travelcanvas-mobile/
 ---
 
 # 오류 수정 사항
+
+## 웹 앱 — TravelCanvas 1차 업데이트 (2026-07)
+
+### 1. 데스크톱 카드 2열 제한
+- **문제**: 홈 최근 여행 카드가 `sm:grid-cols-2` + 최대 4개로 제한되어 데스크톱에서 공간 활용이 부족
+- **수정**: `lg:grid-cols-3` + 최대 9개 표시, 컨테이너 `max-w-6xl`로 확장
+
+### 2. Navbar 메뉴 순서
+- **문제**: 로그인 UI가 언어 스위처 앞에 배치되어 주요 네비게이션 흐름이 끊김
+- **수정**: **TravelCanvas → 언어 → 타임라인 → 새 여행 → [이름] 로그아웃** 순서로 재배치
+
+### 3. AI 초안 생성 시 국가 미선택
+- **문제**: 국가 없이 AI 초안 생성 시 GPT 요청이 불완전한 결과를 반환할 수 있음
+- **수정**: `StoryDraftGenerator`에서 국가 필수 검증 및 `draftSelectCountry` 오류 메시지 표시
+
+### 4. 히어로 섹션 카피 중복
+- **문제**: `tagline1` / `tagline2` / `description` 3줄 구조로 메시지가 분산됨
+- **수정**: 2줄 히어로 구조로 통합 (`Let AI automate your journey.` + 언어별 서브 카피)
+
+---
 
 ## 웹 앱 — Firebase Google 로그인 (2026-07)
 
@@ -407,7 +444,7 @@ node_modules/react-native/src/private/devsupport/rndevtools/ReactDevToolsSetting
 
 | Phase | 내용 |
 |-------|------|
-| MVP (현재) | GPT 분석 + Unsplash 추천 + LocalStorage + Firebase Google 로그인 |
+| MVP (현재) | GPT 분석 + Unsplash 추천 + LocalStorage + Firebase Google 로그인 + AI 초안 생성 + 데스크톱 3열 UI |
 | Phase 2 | 카메라, GPS, 지도, SNS 공유 |
 | Phase 3 | Firestore 사용자별 클라우드 동기화 |
 | Phase 4 | 음성 입력, AI 에세이 생성, PDF 포토북 |

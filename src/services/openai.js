@@ -54,3 +54,41 @@ Content: ${content}`
   const result = JSON.parse(response.choices[0].message.content)
   return result
 }
+
+const LANG_NAMES = { en: 'English', ko: 'Korean', ja: 'Japanese' }
+
+/**
+ * AI Agent: 선택한 여행 조건으로 제목과 본문 초안을 생성합니다.
+ */
+export async function generateStoryDraft({ country, timeOfDay, season, weather, place, items, lang }) {
+  const client = getClient()
+
+  const systemPrompt = `You are a travel journal writing assistant.
+Write vivid, personal travel stories that feel authentic and emotional.
+Always respond with valid JSON only — no markdown fences, no explanation.`
+
+  const userPrompt = `Write a travel story draft based on these conditions:
+- Country: ${country}
+- Time of day: ${timeOfDay}
+- Season: ${season}
+- Weather: ${weather}
+- Specific place: ${place || 'not specified'}
+- Characteristic items/experiences: ${items || 'not specified'}
+- Output language: ${LANG_NAMES[lang] ?? 'Korean'}
+
+Return a JSON object with:
+- title: a poetic travel story title (under 40 characters)
+- content: a travel story body of 300–500 characters in the output language. Write in first person, include sensory details, mood, and a sense of place.`
+
+  const response = await client.chat.completions.create({
+    model: 'gpt-4o-mini',
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt },
+    ],
+    response_format: { type: 'json_object' },
+    temperature: 0.85,
+  })
+
+  return JSON.parse(response.choices[0].message.content)
+}

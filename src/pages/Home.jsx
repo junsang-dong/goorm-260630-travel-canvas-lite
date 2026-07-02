@@ -14,21 +14,24 @@ export default function Home() {
   }, [])
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-8">
+    <main className="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
       {/* Hero */}
       <section className="text-center mb-10">
         <div className="inline-flex items-center gap-2 bg-canvas-100 text-canvas-600 text-xs font-medium px-3 py-1 rounded-full mb-4">
           <Compass size={12} />
           {t.home.badge}
         </div>
-        <h1 className="text-3xl font-bold text-canvas-900 mb-3 leading-tight">
+        <h1 className="text-3xl lg:text-4xl font-bold text-canvas-900 mb-3 leading-tight">
           {t.home.tagline1}
           <br />
           <span className="text-canvas-600">{t.home.tagline2}</span>
         </h1>
-        <p className="text-canvas-500 text-sm mb-6 max-w-sm mx-auto">
-          {t.home.description}
-        </p>
+        {t.home.description && (
+          <p className="text-canvas-500 text-sm mb-6 max-w-sm mx-auto">
+            {t.home.description}
+          </p>
+        )}
+        {!t.home.description && <div className="mb-6" />}
         <Link to="/write" className="btn-primary text-base px-6 py-3">
           <Plus size={18} />
           {t.home.cta}
@@ -47,8 +50,8 @@ export default function Home() {
               {t.home.viewAll}
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {stories.slice(0, 4).map((story) => (
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {stories.slice(0, 9).map((story) => (
               <StoryCard key={story.id} story={story} />
             ))}
           </div>

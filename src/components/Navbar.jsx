@@ -35,50 +35,13 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-canvas-100">
-      <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 font-semibold text-canvas-800">
           <MapPin size={18} className="text-canvas-600" />
           TravelCanvas
         </Link>
 
         <nav className="flex items-center gap-1">
-          {!loading && (
-            <div className="flex items-center mr-2">
-              {user ? (
-                <div className="flex items-center gap-2">
-                  {user.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt={user.displayName ?? ''}
-                      className="w-7 h-7 rounded-full border border-canvas-200"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <div className="w-7 h-7 rounded-full bg-canvas-200 flex items-center justify-center text-xs font-medium text-canvas-600">
-                      {(user.displayName ?? user.email ?? '?')[0].toUpperCase()}
-                    </div>
-                  )}
-                  <button
-                    onClick={signOut}
-                    className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-canvas-500 hover:text-canvas-800 hover:bg-canvas-50 transition-colors"
-                    title={t.nav.signOut}
-                  >
-                    <LogOut size={14} />
-                    <span className="hidden sm:inline">{t.nav.signOut}</span>
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={signInWithGoogle}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-canvas-200 text-canvas-700 hover:bg-canvas-50 transition-colors"
-                >
-                  <GoogleIcon />
-                  <span className="hidden sm:inline">{t.nav.signInWithGoogle}</span>
-                </button>
-              )}
-            </div>
-          )}
-
           {/* Language Switcher */}
           <div className="flex items-center mr-2 rounded-lg border border-canvas-200 overflow-hidden text-xs font-medium">
             {LANGUAGES.map(({ code, label }) => (
@@ -107,15 +70,53 @@ export default function Navbar() {
             )}
           >
             <Clock size={15} />
-            {t.nav.timeline}
+            <span className="hidden sm:inline">{t.nav.timeline}</span>
           </Link>
           <Link
             to="/write"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-canvas-800 text-white hover:bg-canvas-700 transition-colors"
           >
             <Plus size={15} />
-            {t.nav.newTrip}
+            <span className="hidden sm:inline">{t.nav.newTrip}</span>
           </Link>
+
+          {!loading && (
+            <div className="flex items-center ml-1 pl-2 border-l border-canvas-200">
+              {user ? (
+                <button
+                  onClick={signOut}
+                  className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-canvas-600 hover:text-canvas-800 hover:bg-canvas-50 transition-colors"
+                  title={t.nav.signOut}
+                >
+                  {user.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName ?? ''}
+                      className="w-6 h-6 rounded-full border border-canvas-200"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-canvas-200 flex items-center justify-center text-[10px] font-medium text-canvas-600">
+                      {(user.displayName ?? user.email ?? '?')[0].toUpperCase()}
+                    </div>
+                  )}
+                  <span className="hidden md:inline max-w-[7rem] truncate">
+                    {user.displayName ?? user.email}
+                  </span>
+                  <LogOut size={13} className="shrink-0" />
+                  <span className="hidden sm:inline">{t.nav.signOut}</span>
+                </button>
+              ) : (
+                <button
+                  onClick={signInWithGoogle}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-canvas-200 text-canvas-700 hover:bg-canvas-50 transition-colors"
+                >
+                  <GoogleIcon />
+                  <span className="hidden sm:inline">{t.nav.signInWithGoogle}</span>
+                </button>
+              )}
+            </div>
+          )}
         </nav>
       </div>
     </header>

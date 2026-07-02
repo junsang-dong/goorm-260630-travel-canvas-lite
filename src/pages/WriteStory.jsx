@@ -15,6 +15,7 @@ import { saveStory } from '../services/storage'
 import { useLang } from '../contexts/LangContext'
 import { examples } from '../lib/i18n'
 import ImagePicker from '../components/ImagePicker'
+import StoryDraftGenerator from '../components/StoryDraftGenerator'
 
 const STEPS = {
   WRITE: 'write',
@@ -42,6 +43,12 @@ export default function WriteStory() {
     const ex = examples[lang][selectedExampleIndex]
     setTitle(ex.title)
     setContent(ex.content)
+    setError('')
+  }
+
+  function handleDraftGenerated(draftTitle, draftContent) {
+    setTitle(draftTitle)
+    setContent(draftContent)
     setError('')
   }
 
@@ -97,6 +104,11 @@ export default function WriteStory() {
       {/* Write Form */}
       {(step === STEPS.WRITE || step === STEPS.ANALYZING) && (
         <div className="space-y-4">
+          <StoryDraftGenerator
+            onGenerated={handleDraftGenerated}
+            disabled={step === STEPS.ANALYZING}
+          />
+
           <div>
             <label className="block text-sm font-medium text-canvas-700 mb-1.5">{t.write.labelTitle}</label>
             <input

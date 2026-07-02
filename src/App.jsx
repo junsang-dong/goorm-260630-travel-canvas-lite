@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { LangProvider } from './contexts/LangContext'
 import { AuthProvider } from './contexts/AuthContext'
 import Navbar from './components/Navbar'
+import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home'
 import WriteStory from './pages/WriteStory'
@@ -13,7 +14,7 @@ export default function App() {
     <LangProvider>
       <AuthProvider>
         <BrowserRouter>
-          <div className="min-h-screen">
+          <div className="min-h-screen flex flex-col">
             <Navbar />
             <Routes>
               <Route path="/" element={<Home />} />
@@ -28,6 +29,7 @@ export default function App() {
               <Route path="/timeline" element={<Timeline />} />
               <Route path="/story/:id" element={<Story />} />
             </Routes>
+            <Footer />
           </div>
         </BrowserRouter>
       </AuthProvider>
