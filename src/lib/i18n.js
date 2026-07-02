@@ -9,6 +9,15 @@ export const translations = {
     nav: {
       timeline: 'Timeline',
       newTrip: 'New Trip',
+      signInWithGoogle: 'Sign in with Google',
+      signOut: 'Sign out',
+    },
+    auth: {
+      loading: 'Loading...',
+      loginRequired: 'Sign in to continue',
+      loginRequiredDesc:
+        'Sign in with your Google account to write and save travel stories.',
+      signInWithGoogle: 'Sign in with Google',
     },
     home: {
       badge: 'AI Agent Travel Journal',
@@ -31,6 +40,7 @@ export const translations = {
       placeholderContent:
         'Write freely about the places, food, people, and feelings from your trip...',
       loadExample: 'Load Example',
+      selectExample: 'Choose example',
       analyzeBtn: 'Find AI Images',
       analyzing: 'Analyzing with AI Agent...',
       agentWorking: 'AI Agent Working',
@@ -71,6 +81,15 @@ export const translations = {
     nav: {
       timeline: '타임라인',
       newTrip: '새 여행',
+      signInWithGoogle: 'Google 로그인',
+      signOut: '로그아웃',
+    },
+    auth: {
+      loading: '로딩 중...',
+      loginRequired: '로그인이 필요합니다',
+      loginRequiredDesc:
+        '여행 글을 작성하고 저장하려면 Google 계정으로 로그인해 주세요.',
+      signInWithGoogle: 'Google로 로그인',
     },
     home: {
       badge: 'AI Agent 여행 저널',
@@ -93,6 +112,7 @@ export const translations = {
       placeholderContent:
         '여행지에서 느낀 감정, 장소, 음식, 사람들에 대해 자유롭게 써보세요...',
       loadExample: '예시 불러오기',
+      selectExample: '예시 선택',
       analyzeBtn: 'AI 이미지 찾기',
       analyzing: 'AI Agent 분석 중...',
       agentWorking: 'AI Agent 작업 중',
@@ -133,6 +153,15 @@ export const translations = {
     nav: {
       timeline: 'タイムライン',
       newTrip: '新しい旅',
+      signInWithGoogle: 'Googleでログイン',
+      signOut: 'ログアウト',
+    },
+    auth: {
+      loading: '読み込み中...',
+      loginRequired: 'ログインが必要です',
+      loginRequiredDesc:
+        '旅行記録を書いて保存するには、Googleアカウントでログインしてください。',
+      signInWithGoogle: 'Googleでログイン',
     },
     home: {
       badge: 'AI Agent 旅行日記',
@@ -155,6 +184,7 @@ export const translations = {
       placeholderContent:
         '旅先で感じたこと、場所、食べ物、人々について自由に書いてください...',
       loadExample: '例文を読み込む',
+      selectExample: '例文を選択',
       analyzeBtn: 'AI画像を探す',
       analyzing: 'AI Agentが分析中...',
       agentWorking: 'AI Agentが作業中',
@@ -193,16 +223,70 @@ export const translations = {
 }
 
 export const examples = {
-  en: {
-    title: 'Sunset Through the Streets of Lisbon',
-    content: `My day in Lisbon, Portugal began with a ride on the city's iconic yellow tram. As it climbed the steep hills, I watched the red rooftops and the sparkling Tagus River drift by like scenes from a postcard. Wandering through the narrow streets, I stumbled upon a charming little café where I enjoyed a rich espresso and a freshly baked pastel de nata. The relaxed atmosphere invited me to slow down and simply enjoy the moment. As evening arrived, I reached a scenic viewpoint just in time to watch the sunset paint the city in warm shades of gold and orange. The sound of the passing tram and soft street music created a memory that perfectly captured the spirit of Lisbon.`,
-  },
-  ko: {
-    title: '노을 지는 리스본의 골목길',
-    content: `포르투갈 리스본의 하루는 오래된 노란 트램을 타는 순간부터 특별하게 시작되었다. 언덕길을 천천히 오르며 창밖으로 펼쳐지는 붉은 지붕과 테주강의 풍경은 마치 한 편의 영화 같았다. 작은 골목을 따라 걷다 우연히 발견한 오래된 카페에서는 갓 내린 에스프레소와 따뜻한 파스텔 드 나타를 맛보며 여행의 여유를 만끽했다. 해가 저물 무렵 전망대에 올라 바라본 리스본의 노을은 도시 전체를 황금빛으로 물들였고, 천천히 지나가는 트램과 거리의 음악이 어우러져 오래도록 기억에 남을 아름다운 저녁을 선물해 주었다.`,
-  },
-  ja: {
-    title: '夕暮れに染まるリスボンの路地',
-    content: `ポルトガル・リスボンでの一日は、歴史ある黄色いトラムに乗るところから始まりました。ゆっくりと坂道を登る車窓からは、赤い屋根の街並みと美しく輝くテージョ川が広がり、まるで映画のワンシーンのようでした。石畳の路地を歩いていると、小さなカフェを見つけ、香り豊かなエスプレッソと焼きたてのパステル・デ・ナタを味わいながら、穏やかな時間を過ごしました。夕方には展望台から街を見渡し、黄金色に染まる夕日と静かに走るトラム、そして街角から聞こえる音楽が重なり、リスボンならではの美しい思い出が心に刻まれました。`,
-  },
+  en: [
+    {
+      label: '🇵🇹 Lisbon',
+      title: 'Sunset Through the Streets of Lisbon',
+      content: `My day in Lisbon, Portugal began with a ride on the city's iconic yellow tram. As it climbed the steep hills, I watched the red rooftops and the sparkling Tagus River drift by like scenes from a postcard. Wandering through the narrow streets, I stumbled upon a charming little café where I enjoyed a rich espresso and a freshly baked pastel de nata. The relaxed atmosphere invited me to slow down and simply enjoy the moment. As evening arrived, I reached a scenic viewpoint just in time to watch the sunset paint the city in warm shades of gold and orange. The sound of the passing tram and soft street music created a memory that perfectly captured the spirit of Lisbon.`,
+    },
+    {
+      label: '🇯🇵 Kyoto',
+      title: 'A Morning Walk in Kyoto Among Falling Cherry Blossoms',
+      content: `Early morning in Kyoto was still quiet. I strolled slowly along the Gion alleys, admiring old wooden buildings and small tea houses, and the sight of cherry petals drifting on the spring breeze was deeply memorable. I stopped at a small café for a matcha latte and traditional sweets, then walked through a shrine lined with red torii gates, enjoying unhurried time. In the afternoon I explored streets of traditional shops, and at dusk I sat by the river watching the sky turn red, slowly reflecting on the day's journey. Kyoto is not flashy, but the longer you stay, the deeper its charm becomes.`,
+    },
+    {
+      label: '🇪🇸 Barcelona',
+      title: 'A Barcelona Afternoon Bathed in Golden Sunset',
+      content: `Upon arriving in Barcelona, Spain, I first headed to the alleys of the Gothic Quarter. Old stone buildings and street music blended together, making the whole city feel like a work of art. Sitting at an outdoor café with strong coffee and warm churros while watching people's leisurely daily life was special in its own way. In the afternoon I walked along the beach, savoring the joy of travel as I gazed at yachts and the blue Mediterranean in the distance. At sunset I looked down on the city from a hilltop viewpoint, and Barcelona spread beneath a sky painted red—a beautiful scene that would stay in memory for a long time.`,
+    },
+    {
+      label: '🇲🇾 Kuala Lumpur',
+      title: 'Kuala Lumpur Night Market After the Rain',
+      content: `Evening in Kuala Lumpur, Malaysia began with warm air and lively streets. After a sudden shower passed, city lights sparkled on the wet roads, creating a distinctive atmosphere. At the night market I tasted fragrant satay and nasi lemak, sipping tropical fruit juice while enjoying the mix of locals and travelers. The Petronas Twin Towers gleamed in the night sky in the distance, and the coexistence of modern skyscrapers and old shops showed the city's appeal. At the end of the day I had a warm cup of coffee at a small café, slowly tucking today's scenes and people into memory.`,
+    },
+  ],
+  ko: [
+    {
+      label: '🇵🇹 리스본',
+      title: '노을 지는 리스본의 골목길',
+      content: `포르투갈 리스본의 하루는 오래된 노란 트램을 타는 순간부터 특별하게 시작되었다. 언덕길을 천천히 오르며 창밖으로 펼쳐지는 붉은 지붕과 테주강의 풍경은 마치 한 편의 영화 같았다. 작은 골목을 따라 걷다 우연히 발견한 오래된 카페에서는 갓 내린 에스프레소와 따뜻한 파스텔 드 나타를 맛보며 여행의 여유를 만끽했다. 해가 저물 무렵 전망대에 올라 바라본 리스본의 노을은 도시 전체를 황금빛으로 물들였고, 천천히 지나가는 트램과 거리의 음악이 어우러져 오래도록 기억에 남을 아름다운 저녁을 선물해 주었다.`,
+    },
+    {
+      label: '🇯🇵 교토',
+      title: '벚꽃 흩날리는 교토의 아침 산책',
+      content: `이른 아침의 교토는 아직 조용했다. 기온 골목을 따라 천천히 걸으며 오래된 목조 건물과 작은 찻집을 구경했고, 골목 사이로 불어오는 봄바람에 벚꽃잎이 흩날리는 풍경이 무척 인상적이었다. 작은 카페에 들러 말차 라테와 화과자를 맛본 뒤, 붉은 도리이가 이어지는 신사를 산책하며 여유로운 시간을 보냈다. 오후에는 전통 상점들이 모여 있는 거리를 둘러보고, 해 질 무렵 강변에 앉아 붉게 물드는 하늘을 바라보며 오늘의 여행을 천천히 되새겼다. 교토는 화려하지 않지만 오래 머물수록 더 깊은 매력을 느낄 수 있는 도시였다.`,
+    },
+    {
+      label: '🇪🇸 바르셀로나',
+      title: '황금빛 석양이 물든 바르셀로나의 오후',
+      content: `스페인 바르셀로나에 도착하자 가장 먼저 향한 곳은 고딕 지구의 골목이었다. 오래된 석조 건물과 거리의 음악이 어우러져 도시 전체가 하나의 예술 작품처럼 느껴졌다. 노천 카페에 앉아 진한 커피와 따뜻한 츄러스를 맛보며 사람들의 여유로운 일상을 바라보는 시간도 특별했다. 오후에는 해변을 따라 산책하고, 멀리 보이는 요트와 푸른 지중해를 바라보며 여행의 즐거움을 만끽했다. 해가 질 무렵에는 언덕 위 전망대에서 도시를 내려다보았고, 붉게 물든 하늘 아래로 펼쳐진 바르셀로나의 풍경은 오래도록 기억에 남을 아름다운 장면이 되었다.`,
+    },
+    {
+      label: '🇲🇾 쿠알라룸푸르',
+      title: '비 내린 쿠알라룸푸르의 야시장',
+      content: `말레이시아 쿠알라룸푸르의 저녁은 따뜻한 공기와 활기찬 거리에서 시작되었다. 갑자기 내린 소나기가 지나간 뒤, 젖은 도로 위로 도시의 불빛이 반짝이며 색다른 분위기를 만들어 주었다. 야시장에서는 향긋한 사테와 나시르막을 맛보고, 열대 과일 주스를 마시며 현지 사람들과 여행자들이 어우러진 풍경을 즐겼다. 멀리 보이는 페트로나스 트윈타워는 밤하늘을 밝게 비추고 있었고, 현대적인 고층 빌딩과 오래된 상점들이 공존하는 도시의 매력이 인상적이었다. 여행의 마지막에는 작은 카페에서 따뜻한 커피 한 잔을 마시며 오늘 만난 풍경과 사람들을 천천히 추억 속에 담아 보았다.`,
+    },
+  ],
+  ja: [
+    {
+      label: '🇵🇹 リスボン',
+      title: '夕暮れに染まるリスボンの路地',
+      content: `ポルトガル・リスボンでの一日は、歴史ある黄色いトラムに乗るところから始まりました。ゆっくりと坂道を登る車窓からは、赤い屋根の街並みと美しく輝くテージョ川が広がり、まるで映画のワンシーンのようでした。石畳の路地を歩いていると、小さなカフェを見つけ、香り豊かなエスプレッソと焼きたてのパステル・デ・ナタを味わいながら、穏やかな時間を過ごしました。夕方には展望台から街を見渡し、黄金色に染まる夕日と静かに走るトラム、そして街角から聞こえる音楽が重なり、リスボンならではの美しい思い出が心に刻まれました。`,
+    },
+    {
+      label: '🇯🇵 京都',
+      title: '桜が舞う京都の朝の散歩',
+      content: `早朝の京都はまだ静かでした。祇園の路地をゆっくり歩きながら古い木造の建物や小さな茶屋を眺め、春風に乗って舞い散る桜の花びらの景色がとても印象的でした。小さなカフェで抹茶ラテと和菓子を味わったあと、赤い鳥居が続く神社を散策し、のんびりとした時間を過ごしました。午後には伝統的な店が並ぶ通りを歩き、日暮れ頃には川辺に座って赤く染まる空を眺めながら、今日の旅をゆっくり振り返りました。京都は派手ではありませんが、長く滞在するほど深い魅力を感じられる街でした。`,
+    },
+    {
+      label: '🇪🇸 バルセロナ',
+      title: '黄金の夕日に染まるバルセロナの午後',
+      content: `スペイン・バルセロナに到着して最初に訪れたのは、ゴシック地区の路地でした。古い石造りの建物と街の音楽が調和し、街全体が一つの芸術作品のように感じられました。屋外カフェで濃いコーヒーと温かいチュロスを味わいながら、人々のゆったりとした日常を眺める時間も特別でした。午後には海辺を散歩し、遠くに見えるヨットと青い地中海を眺めながら旅の喜びを味わいました。日が沈む頃、丘の上の展望台から街を見下ろすと、赤く染まった空の下に広がるバルセロナの景色は、長く記憶に残る美しい場面となりました。`,
+    },
+    {
+      label: '🇲🇾 クアラルンプール',
+      title: '雨上がりのクアラルンプールの夜市',
+      content: `マレーシア・クアラルンプールの夕暮れは、暖かい空気と活気ある通りから始まりました。突然降ったにわか雨が過ぎ去ったあと、濡れた道路に街の灯りが反射し、独特の雰囲気を作り出していました。夜市では香ばしいサテとナシレマを味わい、トロピカルフルーツジュースを飲みながら、地元の人々と旅行者が入り混じる風景を楽しみました。遠くに見えるペトロナスツインタワーが夜空を照らし、近代的な高層ビルと古い店が共存する街の魅力が印象的でした。旅の終わりに小さなカフェで温かいコーヒーを飲みながら、今日出会った風景と人々をゆっくり思い出に閉じ込めました。`,
+    },
+  ],
 }

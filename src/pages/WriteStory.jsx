@@ -33,12 +33,13 @@ export default function WriteStory() {
   const [agentData, setAgentData] = useState(null)
   const [images, setImages] = useState([])
   const [selectedImage, setSelectedImage] = useState(null)
+  const [selectedExampleIndex, setSelectedExampleIndex] = useState(0)
 
   const contentLength = content.length
   const isContentValid = contentLength >= 100
 
   function handleLoadExample() {
-    const ex = examples[lang]
+    const ex = examples[lang][selectedExampleIndex]
     setTitle(ex.title)
     setContent(ex.content)
     setError('')
@@ -114,14 +115,29 @@ export default function WriteStory() {
                 {t.write.labelContent}
                 <span className="ml-2 text-xs text-canvas-400 font-normal">{t.write.recommended}</span>
               </label>
-              <button
-                onClick={handleLoadExample}
-                disabled={step === STEPS.ANALYZING}
-                className="flex items-center gap-1 text-xs text-canvas-500 hover:text-canvas-700 transition-colors disabled:opacity-40"
-              >
-                <BookOpen size={12} />
-                {t.write.loadExample}
-              </button>
+              <div className="flex items-center gap-2">
+                <select
+                  value={selectedExampleIndex}
+                  onChange={(e) => setSelectedExampleIndex(Number(e.target.value))}
+                  disabled={step === STEPS.ANALYZING}
+                  aria-label={t.write.selectExample}
+                  className="text-xs text-canvas-600 bg-canvas-50 border border-canvas-200 rounded-lg px-2 py-1.5 max-w-[9rem] truncate disabled:opacity-40"
+                >
+                  {examples[lang].map((ex, i) => (
+                    <option key={ex.label} value={i}>
+                      {ex.label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={handleLoadExample}
+                  disabled={step === STEPS.ANALYZING}
+                  className="flex items-center gap-1 text-xs text-canvas-500 hover:text-canvas-700 transition-colors disabled:opacity-40"
+                >
+                  <BookOpen size={12} />
+                  {t.write.loadExample}
+                </button>
+              </div>
             </div>
             <textarea
               className="input-field resize-none h-52"

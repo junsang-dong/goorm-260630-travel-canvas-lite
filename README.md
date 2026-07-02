@@ -69,6 +69,7 @@ Travel Story 생성 → LocalStorage 저장 → Timeline 표시
 | UI | Tailwind CSS v3 |
 | AI | OpenAI GPT API (gpt-4o-mini, JSON mode) |
 | Image Search | Unsplash API |
+| Auth | Firebase Authentication (Google 로그인) |
 | Storage | Browser LocalStorage |
 | 상태 관리 | React Hooks + Context API |
 | 라우팅 | React Router v6 |
@@ -85,6 +86,20 @@ Travel Story 생성 → LocalStorage 저장 → Timeline 표시
 | Step 6 | 여행 카드 자동 생성 (Hero 이미지 + 태그 + 요약) |
 | Step 7 | LocalStorage 저장 (새로고침 후에도 유지) |
 | Step 8 | Timeline 화면에서 전체 여행 목록 표시 |
+| Step 9 | Google 로그인 후 여행 글 작성 (`/write` 보호) |
+
+### Firebase Google 로그인
+
+- Navbar에 **Google 로그인 / 로그아웃** 버튼 및 프로필 사진 표시
+- **홈, 타임라인, 스토리 상세** — 로그인 없이 열람 가능
+- **여행 글 작성 (`/write`)** — Google 로그인 필수
+- 여행 데이터는 기존과 동일하게 브라우저 `localStorage`에 저장 (사용자별 분리 없음)
+
+### 여행 글 예시 불러오기
+
+- `/write` 화면에서 **4개 여행지 예시** 선택 후 한 번에 불러오기
+- 지원 여행지: 🇵🇹 리스본 · 🇯🇵 교토 · 🇪🇸 바르셀로나 · 🇲🇾 쿠알라룸푸르
+- EN / KO / JP 언어별 번역 제공
 
 ### 다국어 지원 (EN / KO / JP)
 
@@ -96,20 +111,41 @@ Travel Story 생성 → LocalStorage 저장 → Timeline 표시
 
 ```bash
 cp .env.example .env.local
-# .env.local에 API 키 입력
+# .env.local에 OpenAI, Unsplash, Firebase API 키 입력
 
 npm install
 npm run dev
-# http://localhost:5173 접속
+# http://localhost:5173 접속 (포트 변경: npm run dev -- --port 5191)
 ```
+
+### 웹 앱 환경 변수
+
+```env
+# .env.local
+VITE_OPENAI_API_KEY=sk-...
+VITE_UNSPLASH_ACCESS_KEY=your_unsplash_access_key
+
+# Firebase — https://console.firebase.google.com/
+VITE_FIREBASE_API_KEY=your_firebase_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_project.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+VITE_FIREBASE_APP_ID=your_app_id
+VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
+```
+
+> Firebase Console에서 **Authentication → Sign-in method → Google** 을 반드시 활성화해야 합니다. 활성화하지 않으면 `auth/operation-not-allowed` 오류가 발생합니다.
 
 ## 웹 앱 프로젝트 구조
 
 ```
 src/
 ├── contexts/
-│   └── LangContext.jsx       # 다국어 Context + useLang 훅
+│   ├── LangContext.jsx       # 다국어 Context + useLang 훅
+│   └── AuthContext.jsx       # Firebase Auth + useAuth 훅
 ├── lib/
+│   ├── firebase.js           # Firebase 초기화 (Auth, Google Provider)
 │   ├── i18n.js               # 번역 텍스트 + 예시 콘텐츠
 │   └── utils.js              # cn(), formatDate()
 ├── pages/
@@ -118,7 +154,8 @@ src/
 │   ├── Timeline.jsx          # 타임라인 전체 목록
 │   └── Story.jsx             # 여행 카드 상세 페이지
 ├── components/
-│   ├── Navbar.jsx            # 상단 네비게이션 + 언어 스위처
+│   ├── Navbar.jsx            # 상단 네비게이션 + 언어 스위처 + 로그인 UI
+│   ├── ProtectedRoute.jsx    # 로그인 필수 라우트 가드
 │   ├── StoryCard.jsx         # 홈 그리드용 카드
 │   ├── ImagePicker.jsx       # 3×3 이미지 선택 그리드
 │   ├── HeroImage.jsx         # Hero 이미지 + 오버레이
@@ -237,6 +274,26 @@ travelcanvas-mobile/
 
 # 오류 수정 사항
 
+## 웹 앱 — Firebase Google 로그인 (2026-07)
+
+### 1. `auth/operation-not-allowed` 오류
+- **문제**: Firebase 앱 등록만 하고 Google Sign-in 제공업체를 활성화하지 않으면 로그인 팝업이 실패
+- **수정**: Firebase Console → **Authentication → Sign-in method → Google → 사용 설정**
+
+### 2. 승인된 도메인 누락
+- **문제**: 로컬 개발 또는 배포 도메인이 승인 목록에 없으면 인증 요청이 차단됨
+- **수정**: **Authentication → Settings → Authorized domains**에 `localhost` 및 배포 도메인 추가
+
+### 3. Firebase 환경 변수 미설정
+- **문제**: `VITE_FIREBASE_*` 변수 없이 앱 실행 시 Firebase 초기화 실패
+- **수정**: `.env.example` 참고하여 `.env.local`에 7개 Firebase config 값 입력 후 dev 서버 재시작
+
+### 4. 예시 불러오기 단일 예시 제한
+- **문제**: 언어별 예시가 리스본 1개뿐이라 다양한 여행지 체험이 어려움
+- **수정**: `ref/story_examples.txt` 기반으로 교토·바르셀로나·쿠알라룸푸르 예시 추가, 드롭다운으로 선택 가능하도록 `WriteStory.jsx` 개선
+
+---
+
 ## 웹 앱
 
 ### CSS `@import` 순서 오류
@@ -320,6 +377,7 @@ node_modules/react-native/src/private/devsupport/rndevtools/ReactDevToolsSetting
 |--------|----------|
 | OpenAI | https://platform.openai.com/api-keys |
 | Unsplash | https://unsplash.com/developers → New Application → Access Key |
+| Firebase | https://console.firebase.google.com/ → 프로젝트 생성 → 웹 앱 등록 |
 
 ---
 
@@ -349,9 +407,9 @@ node_modules/react-native/src/private/devsupport/rndevtools/ReactDevToolsSetting
 
 | Phase | 내용 |
 |-------|------|
-| MVP (현재) | GPT 분석 + Unsplash 추천 + AsyncStorage/LocalStorage |
+| MVP (현재) | GPT 분석 + Unsplash 추천 + LocalStorage + Firebase Google 로그인 |
 | Phase 2 | 카메라, GPS, 지도, SNS 공유 |
-| Phase 3 | Supabase 로그인 + 클라우드 동기화 |
+| Phase 3 | Firestore 사용자별 클라우드 동기화 |
 | Phase 4 | 음성 입력, AI 에세이 생성, PDF 포토북 |
 
 ---
